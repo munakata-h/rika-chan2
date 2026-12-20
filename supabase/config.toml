@@ -1,0 +1,2 @@
+[functions.gallery-upload]
+verify_jwt = false

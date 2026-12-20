@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>リカちゃんギャラリー</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 写真の並び設定 */
+    #gallery { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; align-items: flex-start; }
+    #gallery img { max-width: 250px; height: auto; cursor: pointer; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+    /* 特大ボタン設定 */
+    #pagination { text-align: center; margin: 60px 0; }
+    #pagination button { margin: 15px; padding: 25px 50px; font-size: 32px; font-weight: bold; cursor: pointer; border: 2px solid #ccc; border-radius: 15px; background-color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.2s; }
+    #pagination button.active { background-color: #ffb6c1; color: white; border-color: #ffb6c1; }
+  </style>
+</head>
+<body>
+
+  <h1>りかちゃんギャラリー</h1>
+  <p>はなの手作りドレス</p>
+
+  <section id="upload-section" aria-labelledby="upload-heading">
+    <h2 id="upload-heading">写真を投稿する</h2>
+    <p>JPEGまたはiPhoneのHEIC写真を選べます。HEICはJPEGに変換してサイズを調整します。写真は管理者の承認後に公開されます。</p>
+    <form id="upload-form">
+      <label for="photo-file">投稿する写真</label>
+      <input id="photo-file" name="photo" type="file"
+        accept="image/jpeg,image/heic,image/heif,.jpg,.jpeg,.heic,.heif" required>
+      <div id="turnstile-widget"></div>
+      <button id="upload-button" type="submit">写真を投稿</button>
+      <p id="upload-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <p id="gallery-status" role="status" aria-live="polite">写真を準備しています...</p>
+  <div id="gallery"></div>
+  <div id="pagination"></div>
+
+  <div id="overlay"><img src="" alt="拡大画像"></div>
+
+  <script src="gallery-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+  <script src="gallery.js" defer></script>
+
+  <p style="text-align: center;">CNT <span id="view-count">-</span></p>
+
+　<script data-goatcounter="https://muna-home.goatcounter.com/count"
+  　      async src="//gc.zgo.at/count.js"></script>
+
+　<script>
+ 　 fetch('https://muna-home.goatcounter.com/counter/' + encodeURIComponent(location.pathname) + '.json')
+   　 .then(r => r.json())
+    　.then(d => { document.getElementById('view-count').textContent = d.count; })
+    　.catch(() => {});
+　</script>
+
+</body>
+
+
+
+</html>

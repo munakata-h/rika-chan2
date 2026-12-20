@@ -1,0 +1,144 @@
+body {
+  font-family: sans-serif;
+  background-color: #fdf6f0;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+  background-image: url("floral-wallpaper.png");
+  background-repeat: repeat;
+  background-size: auto;
+}
+
+h1 {
+  color: #d16ba5;
+  margin-bottom: 30px;
+  font-size: 60px;
+  text-shadow: 2px 2px 4px rgba(209, 107, 165, 0.3);
+  letter-spacing: 2px;
+}
+p {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  padding: 10px;
+}
+.gallery img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: transform 0.3s;
+}
+.gallery img:hover {
+  transform: scale(1.05);
+}
+@media (max-width: 600px) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 600px) and (max-width: 1024px) {
+  .gallery {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (min-width: 1025px) {
+  .gallery {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+/* 全画面表示の背景 */
+#overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.8);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* 拡大画像 */
+#overlay img {
+  max-width: 90vw;
+  max-height: 90vh;
+  box-shadow: 0 0 20px #fff;
+}
+#overlay {
+  overflow: auto;
+}
+
+#upload-section {
+  max-width: 700px;
+  margin: 30px auto;
+  padding: 20px;
+  border: 2px solid #f0c4d2;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+}
+#upload-section h2 {
+  margin: 0 0 12px;
+  color: #d16ba5;
+}
+#upload-section p {
+  margin: 8px 0 16px;
+  font-size: 18px;
+}
+#upload-form {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+#upload-form label {
+  font-size: 18px;
+  font-weight: bold;
+}
+#photo-file {
+  max-width: 100%;
+  font-size: 16px;
+}
+#upload-button {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #d16ba5;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#upload-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+#upload-status,
+#gallery-status {
+  font-size: 18px;
+}
+#turnstile-widget {
+  min-height: 65px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+  h1 {
+    font-size: 42px;
+  }
+  body > p {
+    font-size: 30px;
+  }
+  #gallery {
+    gap: 10px;
+  }
+  #gallery img {
+    max-width: calc(50vw - 24px);
+  }
+}
