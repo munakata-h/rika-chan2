@@ -16,7 +16,7 @@ if (!window.supabase || typeof window.supabase.createClient !== "function") {
   throw new Error("Supabase Auth client failed to load.");
 }
 
-const supabase = window.supabase.createClient(config.supabaseUrl, config.publishableKey);
+const supabaseClient = window.supabase.createClient(config.supabaseUrl, config.publishableKey);
 
 function setAuthenticated(authenticated) {
   loginSection.hidden = authenticated;
@@ -49,7 +49,7 @@ async function callAdminFunction(session, method, body) {
 }
 
 async function getSession() {
-  const { data, error } = await supabase.auth.getSession();
+  const { data, error } = await supabaseClient.auth.getSession();
   if (error) throw error;
   if (!data.session) throw new Error("管理者ログインが必要です。");
   return data.session;
@@ -139,7 +139,7 @@ loginForm.addEventListener("submit", async (event) => {
   const email = document.getElementById("admin-email").value.trim();
   const password = document.getElementById("admin-password").value;
   try {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (error) throw error;
     loginForm.reset();
     setAuthenticated(true);
@@ -157,7 +157,7 @@ refreshButton.addEventListener("click", loadPendingPhotos);
 logoutButton.addEventListener("click", async () => {
   logoutButton.disabled = true;
   try {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabaseClient.auth.signOut();
     if (error) throw error;
     setAuthenticated(false);
     pendingPhotos.replaceChildren();
@@ -171,7 +171,7 @@ logoutButton.addEventListener("click", async () => {
   }
 });
 
-supabase.auth.getSession().then(({ data, error }) => {
+supabaseClient.auth.getSession().then(({ data, error }) => {
   if (error) {
     loginStatus.textContent = error.message;
     return;
