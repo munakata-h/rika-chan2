@@ -32,10 +32,10 @@ async function fetchGitHubPhotos() {
 
 async function fetchApprovedPhotos() {
   const url = new URL(`${config.supabaseUrl}/rest/v1/gallery_photos`);
-  url.searchParams.set("select", "id,storage_bucket,storage_path");
+  url.searchParams.set("select", "id,storage_bucket,storage_path,created_at");
   url.searchParams.set("approved", "eq.true");
   url.searchParams.set("storage_bucket", `eq.${config.approvedBucket}`);
-  url.searchParams.set("order", "id.desc");
+  url.searchParams.set("order", "created_at.desc,id.desc");
   url.searchParams.set("limit", "1000");
 
   const response = await fetch(url, {
@@ -79,7 +79,7 @@ async function fetchImageList() {
   if (results[0].status === "rejected") errors.push(results[0].reason.message);
   if (results[1].status === "rejected") errors.push(results[1].reason.message);
 
-  allPhotos = [...approvedPhotos, ...existingPhotos];
+  allPhotos = [...existingPhotos, ...approvedPhotos];
   if (errors.length > 0) {
     galleryStatus.textContent = `一部の写真を読み込めませんでした。${errors.join(" ")}`;
   } else {
@@ -95,6 +95,9 @@ function displayGallery(page) {
 
   for (let i = start; i < end; i += 1) {
     const photo = allPhotos[i];
+    const item = document.createElement("figure");
+    item.className = "gallery-item";
+
     const img = document.createElement("img");
     img.src = photo.src;
     img.alt = photo.alt;
@@ -104,7 +107,13 @@ function displayGallery(page) {
       overlayImg.alt = photo.alt;
       overlay.style.display = "flex";
     });
-    gallery.appendChild(img);
+    item.appendChild(img);
+
+    const number = document.createElement("figcaption");
+    number.className = "gallery-number";
+    number.textContent = String(i + 1).padStart(4, "0");
+    item.appendChild(number);
+    gallery.appendChild(item);
   }
 
   setupPagination();

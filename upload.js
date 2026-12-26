@@ -1,5 +1,6 @@
 const config = window.GALLERY_CONFIG;
 const maxUploadBytes = 4 * 1024 * 1024;
+const maxPhotosPerUpload = 20;
 let turnstileWidgetId;
 let turnstileToken = "";
 
@@ -86,9 +87,13 @@ async function createJpegUpload(file) {
 async function submitPhoto(event) {
   event.preventDefault();
   uploadStatus.textContent = "";
-  const selectedFile = photoInput.files[0];
-  if (!selectedFile) {
+  const selectedFiles = Array.from(photoInput.files || []);
+  if (selectedFiles.length === 0) {
     uploadStatus.textContent = "投稿する写真を選んでください。";
+    return;
+  }
+  if (selectedFiles.length > maxPhotosPerUpload) {
+    uploadStatus.textContent = `一度に投稿できる写真は${maxPhotosPerUpload}枚までです。`;
     return;
   }
   if (!turnstileToken) {
@@ -100,9 +105,16 @@ async function submitPhoto(event) {
   uploadStatus.textContent = "写真を準備しています...";
 
   try {
-    const jpeg = await createJpegUpload(selectedFile);
+    const jpegFiles = [];
+    for (let i = 0; i < selectedFiles.length; i += 1) {
+      uploadStatus.textContent = `写真を準備しています... ${i + 1}/${selectedFiles.length}`;
+      jpegFiles.push(await createJpegUpload(selectedFiles[i]));
+    }
+
     const formData = new FormData();
-    formData.append("image", jpeg, "photo.jpg");
+    for (let i = 0; i < jpegFiles.length; i += 1) {
+      formData.append("image", jpegFiles[i], `photo-${i + 1}.jpg`);
+    }
     formData.append("turnstileToken", turnstileToken);
 
     uploadStatus.textContent = "写真を送信しています...";
@@ -115,9 +127,12 @@ async function submitPhoto(event) {
     if (!response.ok) {
       throw new Error(result.error || `投稿に失敗しました（${response.status}）。`);
     }
+    if (result.accepted !== jpegFiles.length) {
+      throw new Error("投稿結果を確認できませんでした。時間をおいて投稿一覧を確認してください。");
+    }
 
     photoInput.value = "";
-    uploadStatus.textContent = "投稿を受け付けました。管理者の承認後にギャラリーへ公開されます。";
+    uploadStatus.textContent = `${result.accepted}枚の投稿を受け付けました。管理者の承認後にギャラリーへ公開されます。`;
   } catch (error) {
     uploadStatus.textContent = error instanceof Error
       ? error.message

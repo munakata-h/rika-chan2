@@ -11,11 +11,11 @@
 
   <section id="upload-section" aria-labelledby="upload-heading">
     <h2 id="upload-heading">写真を選んで投稿</h2>
-    <p>JPEGまたはiPhoneのHEIC写真を選べます。HEICはJPEGに変換してサイズを調整します。写真は管理者の承認後に公開されます。</p>
+    <p>JPEGまたはiPhoneのHEIC写真を一度に最大20枚まで選べます。HEICはJPEGに変換してサイズを調整します。写真は管理者の承認後に公開されます。</p>
     <form id="upload-form">
       <label for="photo-file">投稿する写真</label>
       <input id="photo-file" name="photo" type="file"
-        accept="image/jpeg,image/heic,image/heif,.jpg,.jpeg,.heic,.heif" required>
+        accept="image/jpeg,image/heic,image/heif,.jpg,.jpeg,.heic,.heif" multiple required>
       <div id="turnstile-widget"></div>
       <button id="upload-button" type="submit">写真を投稿</button>
       <p id="upload-status" role="status" aria-live="polite"></p>

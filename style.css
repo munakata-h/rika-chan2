@@ -121,6 +121,19 @@ p {
 #gallery-status {
   font-size: 18px;
 }
+#gallery .gallery-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+#gallery .gallery-number,
+.admin-photo .gallery-number {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.4;
+}
 #turnstile-widget {
   min-height: 65px;
 }
@@ -143,6 +156,9 @@ p {
   border: 2px solid #f0c4d2;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.9);
+}
+.admin-panel > p {
+  font-size: 18px;
 }
 #admin-login-form {
   display: grid;
@@ -197,6 +213,9 @@ p {
 .admin-photo p,
 #admin-status {
   font-size: 18px;
+}
+.admin-photo .gallery-number {
+  margin: 0 0 14px;
 }
 [hidden] {
   display: none !important;

@@ -75,18 +75,31 @@ Deno.serve(async (request: Request) => {
     });
 
     if (request.method === "GET") {
-      const { data: photos, error: listError } = await serviceClient
+      const { data: pendingPhotos, error: pendingListError } = await serviceClient
         .from("gallery_photos")
         .select("id, storage_path")
         .eq("approved", false)
         .eq("storage_bucket", pendingBucket)
         .order("id", { ascending: true });
-      if (listError) {
-        console.error("Could not list pending gallery photos.", listError.message);
+      if (pendingListError) {
+        console.error("Could not list pending gallery photos.", pendingListError.message);
         return response({ error: "承認待ち写真を取得できませんでした。" }, 502, origin);
       }
 
-      const previews = await Promise.all((photos || []).map(async (photo) => {
+      const { data: approvedPhotos, error: approvedListError } = await serviceClient
+        .from("gallery_photos")
+        .select("id, storage_path, created_at")
+        .eq("approved", true)
+        .eq("storage_bucket", approvedBucket)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(1000);
+      if (approvedListError) {
+        console.error("Could not list approved gallery photos.", approvedListError.message);
+        return response({ error: "公開中の写真を取得できませんでした。" }, 502, origin);
+      }
+
+      const pendingPreviews = await Promise.all((pendingPhotos || []).map(async (photo) => {
         if (typeof photo.storage_path !== "string" || !photo.storage_path) {
           throw new Error(`Photo ${photo.id} has an invalid storage path.`);
         }
@@ -98,7 +111,23 @@ Deno.serve(async (request: Request) => {
         }
         return { id: photo.id, previewUrl: data.signedUrl };
       }));
-      return response({ photos: previews }, 200, origin);
+      const approvedPreviews = await Promise.all((approvedPhotos || []).map(async (photo) => {
+        if (typeof photo.storage_path !== "string" || !photo.storage_path) {
+          throw new Error(`Photo ${photo.id} has an invalid storage path.`);
+        }
+        const { data, error } = await serviceClient.storage
+          .from(approvedBucket)
+          .createSignedUrl(photo.storage_path, 600);
+        if (error || !data?.signedUrl) {
+          throw new Error(`Could not create a preview for approved photo ${photo.id}.`);
+        }
+        return { id: photo.id, previewUrl: data.signedUrl };
+      }));
+      return response({
+        photos: pendingPreviews,
+        pendingPhotos: pendingPreviews,
+        approvedPhotos: approvedPreviews,
+      }, 200, origin);
     }
 
     let requestBody: unknown;
@@ -111,15 +140,53 @@ Deno.serve(async (request: Request) => {
       typeof requestBody !== "object" ||
       requestBody === null ||
       !("action" in requestBody) ||
-      requestBody.action !== "approve" ||
+      (requestBody.action !== "approve" && requestBody.action !== "delete") ||
       !("id" in requestBody) ||
       typeof requestBody.id !== "number" ||
       !Number.isInteger(requestBody.id) ||
       requestBody.id < 1
     ) {
-      return response({ error: "承認する写真を指定してください。" }, 400, origin);
+      return response({ error: "操作する写真を指定してください。" }, 400, origin);
     }
     const photoId = requestBody.id;
+
+    if (requestBody.action === "delete") {
+      const { data: photo, error: photoError } = await serviceClient
+        .from("gallery_photos")
+        .select("id, storage_path")
+        .eq("id", photoId)
+        .eq("approved", true)
+        .eq("storage_bucket", approvedBucket)
+        .single();
+      if (photoError || !photo || typeof photo.storage_path !== "string") {
+        return response({ error: "公開中のDB写真が見つかりません。一覧を更新してください。" }, 404, origin);
+      }
+
+      const { data: deletedPhoto, error: deleteError } = await serviceClient
+        .from("gallery_photos")
+        .delete()
+        .eq("id", photoId)
+        .eq("approved", true)
+        .eq("storage_bucket", approvedBucket)
+        .select("id")
+        .single();
+      if (deleteError || !deletedPhoto) {
+        console.error("Could not delete gallery photo record.", deleteError?.message);
+        return response({ error: "写真を削除できませんでした。もう一度一覧を確認してください。" }, 502, origin);
+      }
+
+      const { error: removeError } = await serviceClient.storage
+        .from(approvedBucket)
+        .remove([photo.storage_path]);
+      if (removeError) {
+        console.error("Could not remove deleted gallery photo from storage.", removeError.message);
+      }
+      return response({
+        id: photoId,
+        deleted: true,
+        storageRemoved: !removeError,
+      }, 200, origin);
+    }
 
     const { data: photo, error: photoError } = await serviceClient
       .from("gallery_photos")

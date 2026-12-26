@@ -3,6 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const allowedOrigin = "https://munakata-h.github.io";
 const pendingBucket = "gallery-pending";
 const maxFileBytes = 4 * 1024 * 1024;
+const maxPhotosPerRequest = 20;
+const maxRequestBytes = maxFileBytes * maxPhotosPerRequest + 64 * 1024;
 const allowedHeaders = "authorization, apikey, content-type, x-client-info";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -60,23 +62,36 @@ Deno.serve(async (request: Request) => {
 
   try {
     const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > maxFileBytes + 64 * 1024) {
-      return response({ error: "写真のサイズは4MB以下にしてください。" }, 413, origin);
+    if (contentLength > maxRequestBytes) {
+      return response({ error: "一度に投稿できる写真は20枚までで、各写真は4MB以下にしてください。" }, 413, origin);
     }
 
     const formData = await request.formData();
     const token = formData.get("turnstileToken");
-    const image = formData.get("image");
-    if (typeof token !== "string" || !token || !(image instanceof File)) {
+    const images: File[] = [];
+    for (const value of formData.getAll("image")) {
+      if (!(value instanceof File)) {
+        return response({ error: "投稿する写真を正しく読み取れませんでした。" }, 400, origin);
+      }
+      images.push(value);
+    }
+    if (typeof token !== "string" || !token || images.length === 0) {
       return response({ error: "写真と投稿確認情報を送信してください。" }, 400, origin);
     }
-    if (image.size < 3 || image.size > maxFileBytes || image.type !== "image/jpeg") {
-      return response({ error: "JPEG写真は4MB以下にしてください。" }, 400, origin);
+    if (images.length > maxPhotosPerRequest) {
+      return response({ error: "一度に投稿できる写真は20枚までです。" }, 413, origin);
     }
 
-    const signature = new Uint8Array(await image.slice(0, 3).arrayBuffer());
-    if (signature[0] !== 0xff || signature[1] !== 0xd8 || signature[2] !== 0xff) {
-      return response({ error: "JPEG写真として読み取れませんでした。" }, 400, origin);
+    for (let i = 0; i < images.length; i += 1) {
+      const image = images[i];
+      if (image.size < 3 || image.size > maxFileBytes || image.type !== "image/jpeg") {
+        return response({ error: `写真${i + 1}はJPEG形式で4MB以下にしてください。` }, 400, origin);
+      }
+
+      const signature = new Uint8Array(await image.slice(0, 3).arrayBuffer());
+      if (signature[0] !== 0xff || signature[1] !== 0xd8 || signature[2] !== 0xff) {
+        return response({ error: `写真${i + 1}をJPEGとして読み取れませんでした。` }, 400, origin);
+      }
     }
 
     const verificationBody = new URLSearchParams({
@@ -97,37 +112,55 @@ Deno.serve(async (request: Request) => {
       return response({ error: "投稿確認に失敗しました。もう一度お試しください。" }, 403, origin);
     }
 
-    const storagePath = `${crypto.randomUUID()}.jpg`;
-    const { error: uploadError } = await supabase.storage
-      .from(pendingBucket)
-      .upload(storagePath, image, { contentType: "image/jpeg", upsert: false });
-    if (uploadError) {
-      console.error("Pending photo upload failed.", uploadError.message);
-      return response({ error: "写真を保存できませんでした。時間をおいて再度お試しください。" }, 502, origin);
+    const storagePaths: string[] = [];
+    for (const image of images) {
+      const storagePath = `${crypto.randomUUID()}.jpg`;
+      const { error: uploadError } = await supabase.storage
+        .from(pendingBucket)
+        .upload(storagePath, image, { contentType: "image/jpeg", upsert: false });
+      if (uploadError) {
+        console.error("Pending photo upload failed.", uploadError.message);
+        if (storagePaths.length > 0) {
+          const { error: cleanupError } = await supabase.storage
+            .from(pendingBucket)
+            .remove(storagePaths);
+          if (cleanupError) {
+            console.error("Could not remove partially uploaded pending photos.", cleanupError.message);
+          }
+        }
+        return response({ error: "写真を保存できませんでした。時間をおいて再度お試しください。" }, 502, origin);
+      }
+      storagePaths.push(storagePath);
     }
 
     const { data, error: insertError } = await supabase
       .from("gallery_photos")
-      .insert({
+      .insert(storagePaths.map((storagePath) => ({
         storage_bucket: pendingBucket,
         storage_path: storagePath,
         content_type: "image/jpeg",
         approved: false,
-      })
-      .select("id")
-      .single();
-    if (insertError) {
+      })))
+      .select("id");
+    if (insertError || !data || data.length !== storagePaths.length) {
       const { error: cleanupError } = await supabase.storage
         .from(pendingBucket)
-        .remove([storagePath]);
+        .remove(storagePaths);
       if (cleanupError) {
-        console.error("Could not remove an orphaned pending photo.", cleanupError.message);
+        console.error("Could not remove orphaned pending photos.", cleanupError.message);
       }
-      console.error("Pending photo record creation failed.", insertError.message);
+      console.error(
+        "Pending photo record creation failed.",
+        insertError?.message || "Unexpected number of inserted gallery photos.",
+      );
       return response({ error: "投稿を記録できませんでした。時間をおいて再度お試しください。" }, 502, origin);
     }
 
-    return response({ id: data.id, status: "pending" }, 201, origin);
+    return response({
+      ids: data.map((photo) => photo.id),
+      status: "pending",
+      accepted: data.length,
+    }, 201, origin);
   } catch (error) {
     console.error("Gallery upload request failed.", error);
     return response({ error: "投稿に失敗しました。時間をおいて再度お試しください。" }, 500, origin);
