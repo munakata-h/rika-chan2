@@ -124,6 +124,15 @@ p {
 #turnstile-widget {
   min-height: 65px;
 }
+.upload-link {
+  margin: 50px 0;
+  font-size: 28px;
+}
+.upload-link a {
+  color: #d16ba5;
+  font-weight: bold;
+  text-decoration: underline;
+}
 
 @media (max-width: 600px) {
   body {
