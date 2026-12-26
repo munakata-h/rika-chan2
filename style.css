@@ -103,6 +103,28 @@ p {
   max-width: 100%;
   font-size: 16px;
 }
+#photo-file::file-selector-button {
+  margin-right: 12px;
+  padding: 20px 32px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #d16ba5;
+  color: #fff;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#photo-file::-webkit-file-upload-button {
+  margin-right: 12px;
+  padding: 20px 32px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #d16ba5;
+  color: #fff;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
 #upload-button {
   padding: 12px 24px;
   border: 0;
@@ -145,6 +167,16 @@ p {
   color: #d16ba5;
   font-weight: bold;
   text-decoration: underline;
+}
+.upload-link .admin-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 18px;
+}
+.upload-note {
+  max-width: 700px;
+  margin: 20px auto;
+  font-size: 18px;
 }
 .admin-panel,
 #pending-photos {
