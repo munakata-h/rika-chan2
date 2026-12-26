@@ -133,6 +133,74 @@ p {
   font-weight: bold;
   text-decoration: underline;
 }
+.admin-panel,
+#pending-photos {
+  max-width: 800px;
+  margin: 24px auto;
+}
+.admin-panel {
+  padding: 20px;
+  border: 2px solid #f0c4d2;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+}
+#admin-login-form {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+#admin-login-form label {
+  font-size: 18px;
+  font-weight: bold;
+}
+#admin-login-form input {
+  box-sizing: border-box;
+  width: min(100%, 360px);
+  padding: 10px;
+  font-size: 16px;
+}
+.admin-toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.admin-toolbar button,
+.admin-photo button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #d16ba5;
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.admin-toolbar button:disabled,
+.admin-photo button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.admin-photo {
+  margin: 20px 0;
+  padding: 18px;
+  border: 2px solid #f0c4d2;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+}
+.admin-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin: 0 auto 14px;
+  border-radius: 8px;
+}
+.admin-photo p,
+#admin-status {
+  font-size: 18px;
+}
+[hidden] {
+  display: none !important;
+}
 
 @media (max-width: 600px) {
   body {

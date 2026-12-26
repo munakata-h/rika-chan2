@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>写真の承認｜りかちゃんギャラリー</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>写真の承認</h1>
+  <p>りかちゃんギャラリー 管理者ページ</p>
+
+  <section id="login-section" class="admin-panel" aria-labelledby="login-heading">
+    <h2 id="login-heading">管理者ログイン</h2>
+    <form id="admin-login-form">
+      <label for="admin-email">管理者メールアドレス</label>
+      <input id="admin-email" type="email" autocomplete="username" required>
+      <label for="admin-password">パスワード</label>
+      <input id="admin-password" type="password" autocomplete="current-password" required>
+      <button id="login-button" type="submit">ログイン</button>
+    </form>
+    <p id="login-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="admin-section" class="admin-panel" aria-labelledby="pending-heading" hidden>
+    <h2 id="pending-heading">承認待ちの写真</h2>
+    <div class="admin-toolbar">
+      <button id="refresh-button" type="button">一覧を更新</button>
+      <button id="logout-button" type="button">ログアウト</button>
+    </div>
+    <p id="admin-status" role="status" aria-live="polite"></p>
+    <div id="pending-photos"></div>
+  </section>
+
+  <p class="upload-link">
+    <a href="index.html">ギャラリーに戻る</a>
+  </p>
+
+  <script src="gallery-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
