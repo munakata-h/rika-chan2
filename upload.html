@@ -17,14 +17,17 @@
         accept="image/jpeg,image/heic,image/heif,.jpg,.jpeg,.heic,.heif" multiple required>
       <div id="turnstile-widget"></div>
       <button id="upload-button" type="submit">写真を投稿</button>
-      <p id="upload-status" role="status" aria-live="polite"></p>
     </form>
+    <p id="upload-status" role="status" aria-live="polite"></p>
+    <p class="upload-note">JPEGまたはiPhoneのHEIC写真を一度に最大20枚まで選べます。HEICはJPEGに変換してサイズを調整します。写真は管理者の承認後に公開されます。</p>
   </section>
 
+  <p class="upload-link admin-page-link">
+    <a href="admin.html">管理者専用ページ</a>
+  </p>
   <p class="upload-link">
     <a href="index.html">ギャラリーに戻る</a>
   </p>
-  <p class="upload-note">JPEGまたはiPhoneのHEIC写真を一度に最大20枚まで選べます。HEICはJPEGに変換してサイズを調整します。写真は管理者の承認後に公開されます。</p>
 
   <script src="gallery-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
